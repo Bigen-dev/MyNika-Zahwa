@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zahwa and Hasbi's Journey</title>
     <link rel="stylesheet" href="style.css">
+        <!-- Pengaturan PWA -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#ca0076">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
 
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -107,6 +114,13 @@
                 }
                 weekRef.set(resetData);
             }
+        }
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(() => console.log('Service Worker terdaftar'))
+                    .catch((err) => console.log('Gagal daftar SW:', err));
+            });
         }
     </script>
 

@@ -365,6 +365,12 @@ tbody tr:nth-child(even) {
         padding: 15px 10px;
     }
 
+    .layout-wrapper {
+        flex-direction: column;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    
     .main-title {
         font-size: 1.5rem;
         margin-bottom: 25px;

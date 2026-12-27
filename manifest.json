@@ -1,0 +1,20 @@
+{
+  "name": "Zahwa and Hasbi's Journey",
+  "short_name": "TabunganZH",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fe33a8",
+  "theme_color": "#ca0076",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

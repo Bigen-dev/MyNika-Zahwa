@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detail Tabungan & Pengeluaran</title>
     <link rel="stylesheet" href="style.css">
+        <!-- Pengaturan PWA -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#ca0076">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
 
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -113,7 +120,7 @@
 .table-card th:nth-child(3), .table-card td:nth-child(3) { width: 85px; }  /* Jenis */
 .table-card th:nth-child(4), .table-card td:nth-child(4) { width: 90px; }  /* Hasbi */
 .table-card th:nth-child(5), .table-card td:nth-child(5) { width: 90px; }  /* Zahwa */
-.table-card th:nth-child(6), .table-card td:nth-child(6) { width: 95px; }  /* Pengeluaran */
+.table-card th:nth-child(6), .table-card td:nth-child(6) { width: 99px; }  /* Pengeluaran */
 .table-card th:nth-child(7), .table-card td:nth-child(7) { width: 100px; } /* Total Tabungan */
 .table-card th:nth-child(8), .table-card td:nth-child(8) { width: 120px; } /* Catatan */
 .table-card th:nth-child(9), .table-card td:nth-child(9) { width: 70px; text-align: center; } /* Aksi */
@@ -150,12 +157,12 @@
                         <input type="date" id="tanggalTabung" required>
                     </div>
                     <div class="form-group">
-                        <label for="hasbi">Tabungan Hasbi (Rp)</label>
-                        <input type="number" id="hasbi" placeholder="0" value="0">
+                        <label for="hasbi">Tabungan Hasbi </label>
+                        <input type="number" id="hasbi" placeholder="0"     >
                     </div>
                     <div class="form-group">
-                        <label for="zahwa">Tabungan Zahwa (Rp)</label>
-                        <input type="number" id="zahwa" placeholder="0" value="0">
+                        <label for="zahwa">Tabungan Zahwa</label>
+                        <input type="number" id="zahwa" placeholder="0">
                     </div>
                     <div class="form-group btn-submit-container">
                         <button type="submit">Tambah Catatan</button>
@@ -169,8 +176,8 @@
                         <input type="date" id="tanggalKeluar">
                     </div>
                     <div class="form-group">
-                        <label for="pengeluaran">Total Pengeluaran (Rp)</label>
-                        <input type="number" id="pengeluaran" placeholder="0" value="0">
+                        <label for="pengeluaran">Total Pengeluaran</label>
+                        <input type="number" id="pengeluaran" placeholder="0" >
                     </div>
                     <div class="form-group">
                         <label for="keterangan">Catatan</label>
@@ -402,6 +409,13 @@
             if (confirm("Apakah Anda yakin ingin menghapus semua riwayat di database cloud?")) {
                 tabunganRef.remove();
             }
+        }
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(() => console.log('Service Worker terdaftar'))
+                    .catch((err) => console.log('Gagal daftar SW:', err));
+            });
         }
     </script>
 
