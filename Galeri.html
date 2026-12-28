@@ -2,24 +2,40 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=1200, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Galeri</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Pengaturan PWA -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#ca0076">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
 
         body {
             font-family: 'Poppins', sans-serif;
-            background-color: #ffffff;
             margin: 0;
             padding: 40px 20px;
             background-color: #f3f0f7;
-    background-image: 
-        radial-gradient(at 0% 0%, rgba(68, 255, 140, 0.682) 0px, transparent 50%),
-        radial-gradient(at 100% 100%, rgba(247, 251, 45, 0.5) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgb(234, 243, 172) 0px, transparent 50%),
-        radial-gradient(at 0% 100%, rgb(255, 88, 247) 0px, transparent 50%);
-        background-attachment: fixed;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(68, 255, 140, 0.682) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(247, 251, 45, 0.5) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgb(234, 243, 172) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgb(255, 88, 247) 0px, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            box-sizing: border-box;
         }
+
+        /* Navigasi */
+
 
         /* Judul Utama */
         .main-title {
@@ -28,100 +44,36 @@
             font-weight: 800;
             line-height: 1.3;
             letter-spacing: 1px;
-            margin-bottom: 50px;
+            margin: 25px 0 40px;
             color: #000000;
             text-transform: uppercase;
         }
 
-        .image-card {
-            width: 100%;
-            border-radius: 16px;
-            overflow: hidden;
-            border: 5px solid #000000;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            background: white;
-            transition: transform 0.3s ease;
-        }
-
-        .image-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .image-card img { 
-            width: 100%; 
-            display: block; 
-            height: auto; 
-            object-fit: cover;
-        }
-
-        /* Kolom Tengah (Grid Tabel + Total) */
-        .center-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 25px;
-            flex-shrink: 0;
-        }
-
-        /* Grid Tabel Kotak Angka */
-        .grid-container {
-            display: grid;
-            grid-template-columns: repeat(7, 85px);
-            gap: 12px;
-            background: #ffffff;
-            padding: 20px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-            border: 1px solid #eaeaea;
-        }
-
-        /* Gaya Kotak Week Default (Warna Biru sesuai gambar) */
-        .grid-item {
-            width: 85px;
-            height: 85px;
-            background: #3498db;
-            color: white;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            border-radius: 14px;
-            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
-            transition: all 0.25s ease;
-            cursor: pointer;
-            user-select: none;
-        }
-
-        .grid-item:hover { 
-            transform: scale(1.05); 
-            background: #2980b9;
-        }
-.gallery-container {
+        /* Grid Galeri */
+        .gallery-container {
             max-width: 1200px;
             margin: 0 auto;
             display: grid;
-            /* Mengatur grid otomatis dengan kartu minimal 200px */
             grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 20px; /* Jarak antar kartu */
+            gap: 20px;
         }
 
-        /* --- Gaya Image Card (Persegi) --- */
+        /* Gaya Image Card (Persegi) */
         .image-card {
             background-color: white;
-            border-radius: 20px; /* Sudut membulat seperti contoh */
-            padding: 2px; /* Bingkai putih dalam */
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15); /* Bayangan lembut */
+            border-radius: 20px;
+            padding: 2px;
+            border: 3px solid #000000;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
             cursor: pointer;
             overflow: hidden;
             transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
-            
-            /* Trik CSS untuk memaksa persegi sempurna */
             position: relative;
             width: 100%;
-            padding-top: 100%; /* Lebar = Tinggi */
+            padding-top: 100%;
+            box-sizing: border-box;
         }
 
-        /* Kontainer gambar di dalam kartu persegi */
         .image-card-inner {
             position: absolute;
             top: 10px;
@@ -129,66 +81,114 @@
             right: 10px;
             bottom: 10px;
             overflow: hidden;
-            border-radius: 15px; /* Lebih kecil dari kartu utama */
+            border-radius: 15px;
         }
 
         .image-card-inner img {
             width: 100%;
             height: 100%;
-            object-fit: cover; /* Gambar full memenuhpersegi tanpa distorsi */
+            object-fit: cover;
+            display: block;
             transition: filter 0.3s ease;
         }
 
-        /* --- Efek Hover (Saat Kursor Di Atas Kartu) --- */
+        /* Efek Hover */
         .image-card:hover {
-            transform: scale(1.05); /* Membesar sedikit */
+            transform: scale(1.05);
             box-shadow: 0 15px 35px rgba(0,0,0,0.25);
         }
 
-        /* Kartu lain sedikit meredup saat satu kartu di-hover */
         .gallery-container:hover .image-card:not(:hover) {
             opacity: 0.7;
         }
 
-        /* --- Gaya Kotak Pratinjau Full (Modal) --- */
+        /* Card Khusus Upload */
+        .upload-card-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 3px dashed #000000;
+            background-color: #f8f9fa;
+            color: #000000;
+            text-align: center;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .upload-card-inner .plus-icon {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .upload-card-inner span {
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        /* Tombol Hapus di Pojok Card */
+        .btn-delete-photo {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 2;
+            background: rgba(255, 77, 77, 0.95);
+            color: #fff;
+            border: 2px solid #000;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .btn-delete-photo:hover {
+            background: #cc0000;
+            transform: scale(1.1);
+        }
+
+        /* Modal Pratinjau Full */
         .modal {
-            display: none; /* Sembunyi secara default */
+            display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.9); /* Latar belakang hitam pekat */
-            z-index: 1000; /* Di atas segalanya */
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
             justify-content: center;
             align-items: center;
             opacity: 0;
             transition: opacity 0.3s ease;
-            
         }
 
-        /* Modal muncul dengan animasi pudar */
         .modal.open {
             display: flex;
             opacity: 1;
         }
 
-        /* Gambar di dalam Modal */
         .modal-content {
             max-width: 90%;
             max-height: 90%;
             border: 5px solid white;
             border-radius: 20px;
             box-shadow: 0 10px 50px rgba(255,255,255,0.2);
-            transform: scale(0.7); /* Muncul dari kecil */
+            transform: scale(0.7);
             transition: transform 0.3s ease;
         }
 
         .modal.open .modal-content {
-            transform: scale(1); /* Ukuran penuh */
+            transform: scale(1);
         }
 
-        /* Tombol Tutup (X) */
         .close-button {
             position: absolute;
             top: 30px;
@@ -204,128 +204,170 @@
         .close-button:hover {
             color: #ff6b6b;
         }
-
-                nav {
-  padding: 2px;
-  text-align: center;
-  font-family:arial;
-  border: #333;
-}
-
-nav a {
-  background-color:aqua ;
-  color: rgb(0, 0, 0);
-  padding: 8px 15px;
-  text-decoration: none;
-  border-radius: 5px;
-  margin: 3px;
-}
-nav a:hover {
-  color: rgb(255, 255, 255);
-}
-
     </style>
 </head>
 <body>
-       <center> <nav>
-            <a href="home.html">Home</a>
-            <a href="index.html">Detail</a>
+
+    <center>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="home.html">Detail</a>
+            <a href="wishlist.html">Wishlist</a>
             <a href="Galeri.html">Galeri</a>
-        </nav></center> 
-        <br>
-    <h1 class="main-title">Our Pictures     </h1>
-<div class="gallery-container">
-        
-        <div class="image-card" onclick="openModal('img/1.jpg')">
-            <div class="image-card-inner">
-                <img src="img/1.jpg" alt="Gambar 1">
-            </div>
-        </div>
+        </nav>
+    </center>
 
-        <div class="image-card" onclick="openModal('img/2.jpg')">
-            <div class="image-card-inner">
-                <img src="img/2.jpg" alt="Gambar 1">
-             </div>
-        </div>
+    <h1 class="main-title">Our Pictures</h1>
 
-        <div class="image-card" onclick="openModal('img/3.jpg')">
-            <div class="image-card-inner">
-               <img src="img/3.jpg" alt="Gambar 1">
-            </div>
-        </div>
+    <!-- Input file tersembunyi, dipicu saat card upload diklik -->
+    <input type="file" id="hiddenFileInput" accept="image/*" style="display: none;" onchange="handleFileUpload(event)">
 
-        <div class="image-card" onclick="openModal('img/4.jpg')">
-            <div class="image-card-inner">
-    <img src="img/4.jpg" alt="Gambar 1">
-            </div>
-        </div>
+    <div class="gallery-container" id="galleryContainer">
+        <!-- Card Upload selalu di posisi pertama -->
+    </div>
 
-        <div class="image-card" onclick="openModal('img/5.jpg')">
-            <div class="image-card-inner">
-               <img src="img/5.jpg" alt="Gambar 1">
-            </div>
-        </div>
-
-        <div class="image-card" onclick="openModal('img/6.jpg')">
-            <div class="image-card-inner">
-              <img src="img/6.jpg" alt="Gambar 1">
-            </div>
-        </div>
-        <div class="image-card" onclick="openModal('img/7.jpg')">
-            <div class="image-card-inner">
-              <img src="img/7.jpg" alt="Gambar 1">
-            </div>
-        </div>
-        <div class="image-card" onclick="openModal('img/8.jpg')">
-            <div class="image-card-inner">
-              <img src="img/8.jpg" alt="Gambar 1">
-            </div>
-        </div>
-        <div class="image-card" onclick="openModal('img/9.jpg')">
-            <div class="image-card-inner">
-               <img src="img/9.jpg" alt="Gambar 1">
-            </div>
-        </div>
-        <div class="image-card" onclick="openModal('img/10.jpg')">
-            <div class="image-card-inner">
-             <img src="img/10.jpg" alt="Gambar 1">
-            </div>
-        </div>
-        </div>
-
+    <!-- Modal Pratinjau Gambar Full -->
     <div id="imageModal" class="modal">
         <span class="close-button" onclick="closeModal()">&times;</span>
-        <img class="modal-content" id="fullImage">
+        <img class="modal-content" id="fullImage" alt="Pratinjau Foto">
     </div>
 
     <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCWGvQ1CVbj1B14eE3nJYrqluJ-QVIOpTs",
+            authDomain: "nikaproject-fb7fe.firebaseapp.com",
+            databaseURL: "https://nikaproject-fb7fe-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "nikaproject-fb7fe",
+            storageBucket: "nikaproject-fb7fe.firebasestorage.app",
+            messagingSenderId: "1085097655469",
+            appId: "1:1085097655469:web:7eb07eb35f57a44e1e9a24",
+            measurementId: "G-1B69MD25J3"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const galeriRef = database.ref('dataGaleri');
+
         const modal = document.getElementById("imageModal");
         const modalImg = document.getElementById("fullImage");
 
-        // Fungsi untuk membuka modal dan menampilkan gambar full
+        function triggerUpload() {
+            document.getElementById('hiddenFileInput').click();
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const uploadLabel = document.getElementById('uploadStatusText');
+            if (uploadLabel) uploadLabel.textContent = "Mengupload...";
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 900;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height && width > maxSize) {
+                        height *= maxSize / width;
+                        width = maxSize;
+                    } else if (height > maxSize) {
+                        width *= maxSize / height;
+                        height = maxSize;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const base64Image = canvas.toDataURL('image/jpeg', 0.75);
+
+                    galeriRef.push({
+                        imageUrl: base64Image,
+                        createdAt: Date.now()
+                    }).then(() => {
+                        event.target.value = "";
+                    }).catch((err) => {
+                        alert("Gagal upload foto: " + err.message);
+                        if (uploadLabel) uploadLabel.textContent = "Upload Foto";
+                    });
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Render card upload + foto dari Firebase secara real-time
+        galeriRef.on('value', function(snapshot) {
+            const data = snapshot.val();
+            const container = document.getElementById('galleryContainer');
+
+            container.innerHTML = `
+                <div class="image-card" onclick="triggerUpload()">
+                    <div class="image-card-inner upload-card-inner">
+                        <div class="plus-icon">+</div>
+                        <span id="uploadStatusText">Upload Foto</span>
+                    </div>
+                </div>
+            `;
+
+            if (!data) return;
+
+            const entries = Object.entries(data).reverse();
+            entries.forEach(([key, item]) => {
+                const card = document.createElement('div');
+                card.className = 'image-card';
+                card.onclick = () => openModal(item.imageUrl);
+                card.innerHTML = `
+                    <button class="btn-delete-photo" title="Hapus Foto" onclick="deleteFoto(event, '${key}')">&times;</button>
+                    <div class="image-card-inner">
+                        <img src="${item.imageUrl}" alt="Foto Galeri">
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        });
+
+        function deleteFoto(event, key) {
+            event.stopPropagation();
+            if (confirm("Hapus foto ini dari galeri?")) {
+                database.ref('dataGaleri/' + key).remove();
+            }
+        }
+
         function openModal(imageSrc) {
-            modalImg.src = imageSrc; // Atur sumber gambar full
-            modal.classList.add("open"); // Tampilkan modal
+            modalImg.src = imageSrc;
+            modal.classList.add("open");
         }
 
-        // Fungsi untuk menutup modal
         function closeModal() {
-            modal.classList.remove("open"); // Sembunyikan modal
+            modal.classList.remove("open");
         }
 
-        // Menutup modal jika user klik area di luar gambar
         modal.addEventListener('click', function(e) {
             if (e.target === modal) {
                 closeModal();
             }
         });
 
-        // Menutup modal dengan tombol 'Esc' di keyboard
         document.addEventListener('keydown', function(e) {
             if (e.key === "Escape" && modal.classList.contains("open")) {
                 closeModal();
             }
         });
+
+        // Service Worker PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(() => console.log('Service Worker terdaftar'))
+                    .catch((err) => console.log('Gagal daftar SW:', err));
+            });
+        }
     </script>
 
 </body>

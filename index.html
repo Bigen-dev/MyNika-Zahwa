@@ -5,51 +5,105 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zahwa and Hasbi's Journey</title>
     <link rel="stylesheet" href="style.css">
-        <!-- Pengaturan PWA -->
+    <!-- Pengaturan PWA -->
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#ca0076">
     <link rel="apple-touch-icon" href="./icons/icon-192.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <style>
+        /* Agar gambar kiri & kanan bisa diklik untuk upload */
+        .uploadable-card {
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .upload-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            text-align: center;
+            padding: 10px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .uploadable-card:hover .upload-overlay {
+            opacity: 1;
+        }
+
+        /* Label Bulan & Tahun di atas grid */
+        .month-badge {
+            background: #ffffff;
+            color: #ca0076;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 2px solid #f48fb1;
+            box-shadow: 0 4px 12px rgba(202, 0, 118, 0.12);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
 </head>
 <body>
 
-    <nav>
-        <a href="index.html">Home</a>
-        <a href="home.html">Detail</a>
-        <a href="Galeri.html">Galeri</a>
-    </nav>
+    <center>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="home.html">Detail</a>
+            <a href="wishlist.html">Wishlist</a>
+            <a href="Galeri.html">Galeri</a>
+        </nav>
+    </center>
 
     <h1 class="main-title">WELCOME TO<br>ZAHWA AND HASBI'S JOURNEY</h1>
 
+    <!-- Input file tersembunyi untuk foto kiri & kanan -->
+    <input type="file" id="sidePhotoInput" accept="image/*" style="display: none;" onchange="handleSidePhotoUpload(event)">
+
     <div class="layout-wrapper">
-        
+
+        <!-- Foto Kiri (klik untuk ganti/upload) -->
         <div class="side-content">
-            <div class="image-card">
-                <img src="img/SAVE_20260503_113020.jpg" alt="Zahwa and Hasbi">
+            <div class="image-card uploadable-card" onclick="triggerSideUpload('left')">
+                <img id="imgLeft" src="img/SAVE_20260503_113020.jpg" alt="Zahwa and Hasbi">
+                <div class="upload-overlay" id="overlayLeft">Klik untuk ganti foto</div>
             </div>
         </div>
 
+        <!-- Konten Tengah -->
         <div class="center-content">
+            <div class="month-badge" id="monthLabel"></div>
+
             <div class="grid-container" id="gridContainer"></div>
 
             <div class="total-card">
                 <span class="total-label">Total Tabungan:</span>
                 <span class="total-amount" id="totalAmount">Rp 0</span>
             </div>
-            
-       
 
-            <button class="btn-reset" onclick="resetProgress()">Reset Semua Minggu</button>
+            <button class="btn-reset" onclick="resetProgress()">Reset Bulan Ini</button>
         </div>
-         <div class="side-content">
-            <div class="image-card">
-                <img src="img/SAVE_20260503_113020.jpg" alt="Zahwa and Hasbi">
+
+        <!-- Foto Kanan (klik untuk ganti/upload) -->
+        <div class="side-content">
+            <div class="image-card uploadable-card" onclick="triggerSideUpload('right')">
+                <img id="imgRight" src="img/SAVE_20260503_113020.jpg" alt="Zahwa and Hasbi">
+                <div class="upload-overlay" id="overlayRight">Klik untuk ganti foto</div>
             </div>
         </div>
     </div>
@@ -68,27 +122,39 @@
 
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
-        const weekRef = database.ref('progressWeek');
 
-        const totalPerWeek = 100000;
+        // ===============================
+        // 1. LOGIKA TOTAL HARI PER BULAN
+        // ===============================
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth(); // 0 = Januari, 11 = Desember
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate(); // otomatis 28/29/30/31
+        const monthKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+        const monthName = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+        document.getElementById('monthLabel').innerText = `${monthName} (${daysInMonth} Hari)`;
+
+        const dayRef = database.ref(`progressMonth/${monthKey}`);
+        const totalPerDay = 10000;
 
         const gridContainer = document.getElementById('gridContainer');
-        for (let i = 1; i <= 21; i++) {
+        for (let i = 1; i <= daysInMonth; i++) {
             gridContainer.innerHTML += `
-                <div class="grid-item" id="week-${i}" onclick="checkWeek(${i})">
-                    <span class="week-label">Week</span>
+                <div class="grid-item" id="day-${i}" onclick="checkDay(${i})">
+                    <span class="week-label">DAY</span>
                     <span class="week-number">${i}</span>
                 </div>
             `;
         }
 
-        weekRef.on('value', function(snapshot) {
+        dayRef.on('value', function(snapshot) {
             const data = snapshot.val() || {};
             let totalChecked = 0;
 
-            for (let i = 1; i <= 21; i++) {
-                const element = document.getElementById(`week-${i}`);
-                if (data[`week_${i}`] === true) {
+            for (let i = 1; i <= daysInMonth; i++) {
+                const element = document.getElementById(`day-${i}`);
+                if (data[`day_${i}`] === true) {
                     element.classList.add('checked');
                     totalChecked++;
                 } else {
@@ -96,25 +162,105 @@
                 }
             }
 
-            const grandTotal = totalChecked * totalPerWeek;
+            const grandTotal = totalChecked * totalPerDay;
             document.getElementById('totalAmount').innerText = "Rp " + grandTotal.toLocaleString('id-ID');
         });
 
-        function checkWeek(weekNumber) {
-            const element = document.getElementById(`week-${weekNumber}`);
+        function checkDay(dayNumber) {
+            const element = document.getElementById(`day-${dayNumber}`);
             if (element.classList.contains('checked')) return;
-            weekRef.child(`week_${weekNumber}`).set(true);
+            dayRef.child(`day_${dayNumber}`).set(true);
         }
 
         function resetProgress() {
-            if (confirm("Apakah Anda yakin ingin mengulang dari Week 1 lagi?")) {
+            if (confirm(`Apakah Anda yakin ingin mengulang progres bulan ${monthName} dari Day 1 lagi?`)) {
                 const resetData = {};
-                for (let i = 1; i <= 21; i++) {
-                    resetData[`week_${i}`] = false;
+                for (let i = 1; i <= daysInMonth; i++) {
+                    resetData[`day_${i}`] = false;
                 }
-                weekRef.set(resetData);
+                dayRef.set(resetData);
             }
         }
+
+        // ===============================
+        // 2. LOGIKA UPLOAD FOTO KIRI & KANAN
+        // ===============================
+        const sidePhotosRef = database.ref('homePhotos');
+        let activeSide = 'left';
+
+        // Muat foto kiri & kanan dari Firebase jika sudah pernah di-upload
+        sidePhotosRef.on('value', function(snapshot) {
+            const data = snapshot.val() || {};
+            if (data.left) {
+                document.getElementById('imgLeft').src = data.left;
+            }
+            if (data.right) {
+                document.getElementById('imgRight').src = data.right;
+            }
+        });
+
+        function triggerSideUpload(side) {
+            activeSide = side;
+            document.getElementById('sidePhotoInput').click();
+        }
+
+        function handleSidePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const overlayId = activeSide === 'left' ? 'overlayLeft' : 'overlayRight';
+            const overlay = document.getElementById(overlayId);
+            if (overlay) {
+                overlay.textContent = 'Mengupload...';
+                overlay.style.opacity = '1';
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 900;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height && width > maxSize) {
+                        height *= maxSize / width;
+                        width = maxSize;
+                    } else if (height > maxSize) {
+                        width *= maxSize / height;
+                        height = maxSize;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const base64Image = canvas.toDataURL('image/jpeg', 0.75);
+
+                    sidePhotosRef.child(activeSide).set(base64Image)
+                        .then(() => {
+                            event.target.value = "";
+                            if (overlay) {
+                                overlay.textContent = 'Klik untuk ganti foto';
+                                overlay.style.opacity = '';
+                            }
+                        })
+                        .catch((err) => {
+                            alert("Gagal mengupload foto: " + err.message);
+                            if (overlay) {
+                                overlay.textContent = 'Klik untuk ganti foto';
+                                overlay.style.opacity = '';
+                            }
+                        });
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Service Worker PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js')

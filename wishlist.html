@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wishlist - Zahwa & Hasbi</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Pengaturan PWA -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#ca0076">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <style>
+        /* Tabel Input Wishlist Tunggal */
+        .input-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .wishlist-input-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .wishlist-input-table td {
+            padding: 6px 8px;
+        }
+
+        .wishlist-input-table input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #f48fb1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .wishlist-input-table input[type="text"]:focus {
+            border-color: #e91e63;
+            box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.15);
+        }
+
+        .btn-add-wishlist {
+            background-color: #e91e63;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-add-wishlist:hover {
+            background-color: #ca0076;
+        }
+
+        /* Area Gelembung Mengambang */
+        .bubbles-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin-top: 28px;
+            padding: 10px 5px 30px;
+        }
+
+        .wishlist-bubble {
+            position: relative;
+            background: linear-gradient(135deg, #fff0f6 0%, #fce4ec 100%);
+            border: 2px solid #f48fb1;
+            border-radius: 28px;
+            padding: 16px 22px;
+            min-width: 180px;
+            max-width: 280px;
+            box-shadow: 0 8px 20px rgba(202, 0, 118, 0.12);
+            animation: floatBubble 4s ease-in-out infinite;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .wishlist-bubble:nth-child(even) {
+            animation-duration: 4.8s;
+            animation-delay: 0.6s;
+            background: linear-gradient(135deg, #ffffff 0%, #f8bbd0 100%);
+        }
+
+        .wishlist-bubble:nth-child(3n) {
+            animation-duration: 5.2s;
+            animation-delay: 1.2s;
+        }
+
+        .wishlist-bubble:hover {
+            transform: scale(1.05) translateY(-6px);
+            box-shadow: 0 12px 26px rgba(202, 0, 118, 0.22);
+            animation-play-state: paused;
+        }
+
+        @keyframes floatBubble {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .bubble-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #ca0076;
+            margin-bottom: 4px;
+            word-wrap: break-word;
+            padding-right: 20px;
+        }
+
+        .bubble-detail {
+            font-size: 13px;
+            color: #444;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .bubble-date {
+            font-size: 11px;
+            color: #888;
+            margin-top: 8px;
+        }
+
+        .btn-close-bubble {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            background: #ff4d4d;
+            color: #fff;
+            border: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.85;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .btn-close-bubble:hover {
+            opacity: 1;
+            transform: scale(1.1);
+            background: #cc0000;
+        }
+
+        .empty-bubble {
+            color: #888;
+            font-size: 14px;
+            text-align: center;
+            padding: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <center>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="home.html">Detail</a>
+            <a href="wishlist.html">Wishlist</a>
+            <a href="Galeri.html">Galeri</a>
+        </nav>
+    </center>
+
+    <div class="container">
+
+        <!-- Satu Tabel Input Wishlist (tanpa header kolom) -->
+        <div class="input-card">
+            <h2>TAMBAH WISHLIST</h2>
+            <form id="formWishlist" onsubmit="addWishlist(event)">
+                <div class="input-table-wrapper">
+                    <table class="wishlist-input-table">
+                        <tbody>
+                            <tr>
+                                <td style="width: 35%;">
+                                    <input type="text" id="wishJudul">
+                                </td>
+                                <td style="width: 15%;">
+                                    <button type="submit" class="btn-add-wishlist">+ Tambah</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+        </div>
+
+        <!-- Hasil Wishlist dalam Bentuk Gelembung Mengambang -->
+        <div id="bubblesContainer" class="bubbles-container">
+            <div class="empty-bubble">Memuat wishlist...</div>
+        </div>
+
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCWGvQ1CVbj1B14eE3nJYrqluJ-QVIOpTs",
+            authDomain: "nikaproject-fb7fe.firebaseapp.com",
+            databaseURL: "https://nikaproject-fb7fe-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "nikaproject-fb7fe",
+            storageBucket: "nikaproject-fb7fe.firebasestorage.app",
+            messagingSenderId: "1085097655469",
+            appId: "1:1085097655469:web:7eb07eb35f57a44e1e9a24",
+            measurementId: "G-1B69MD25J3"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const wishlistRef = database.ref('dataCatatan');
+
+        wishlistRef.on('value', function(snapshot) {
+            const data = snapshot.val();
+            const container = document.getElementById('bubblesContainer');
+            container.innerHTML = "";
+
+            if (!data) {
+                container.innerHTML = `<div class="empty-bubble">Belum ada wishlist. Yuk tambahkan di tabel atas!</div>`;
+                return;
+            }
+
+            const entries = Object.entries(data).reverse();
+            entries.forEach(([key, item]) => {
+                const bubble = document.createElement('div');
+                bubble.className = 'wishlist-bubble';
+                bubble.innerHTML = `
+                    <button class="btn-close-bubble" title="Hapus" onclick="deleteWishlist('${key}')">&times;</button>
+                    <div class="bubble-title">${escapeHtml(item.judul)}</div>
+                    ${item.isi ? `<div class="bubble-detail">${escapeHtml(item.isi)}</div>` : ''}
+                    <div class="bubble-date">${item.tanggal || ''}</div>
+                `;
+                container.appendChild(bubble);
+            });
+        });
+
+        function addWishlist(event) {
+            event.preventDefault();
+            const judul = document.getElementById('wishJudul').value.trim();
+            if (!judul) return;
+
+            const today = new Date().toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            wishlistRef.push({
+                tanggal: today,
+                judul: judul,
+                createdAt: Date.now()
+            });
+
+            document.getElementById('formWishlist').reset();
+        }
+
+        function deleteWishlist(key) {
+            if (confirm("Hapus wishlist ini?")) {
+                database.ref('dataCatatan/' + key).remove();
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(() => console.log('Service Worker terdaftar'))
+                    .catch((err) => console.log('Gagal daftar SW:', err));
+            });
+        }
+    </script>
+
+</body>
+</html>
