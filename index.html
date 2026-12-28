@@ -15,6 +15,8 @@
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
 
     <style>
         /* Agar gambar kiri & kanan bisa diklik untuk upload */
@@ -122,7 +124,12 @@
 
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
-
+const auth = firebase.auth();
+auth.onAuthStateChanged((user) => {
+    if (!user) {
+        window.location.href = "login.html";
+    }
+});
         // ===============================
         // 1. LOGIKA TOTAL HARI PER BULAN
         // ===============================
