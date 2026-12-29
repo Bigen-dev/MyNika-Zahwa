@@ -1,10 +1,13 @@
-const CACHE_NAME = 'tabungan-zh-v3';
+const CACHE_NAME = 'tabungan-zh-v4';
 const ASSETS = [
-  './',
-  './index.html',
-  './home.html',
-  './style.css',
-  './manifest.json'
+    './',
+    './index.html',
+    './home.html',
+    './wishlist.html',
+    './Galeri.html',
+    './login.html',
+    './style.css',
+    './manifest.json'
 ];
 
 // Install: simpan file ke cache
