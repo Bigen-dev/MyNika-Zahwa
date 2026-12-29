@@ -110,7 +110,7 @@
         </div>
     </div>
 
-    <script>
+        <script>
         const firebaseConfig = {
             apiKey: "AIzaSyCWGvQ1CVbj1B14eE3nJYrqluJ-QVIOpTs",
             authDomain: "nikaproject-fb7fe.firebaseapp.com",
@@ -124,12 +124,8 @@
 
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
-const auth = firebase.auth();
-auth.onAuthStateChanged((user) => {
-    if (!user) {
-        window.location.href = "login.html";
-    }
-});
+        const auth = firebase.auth();
+
         // ===============================
         // 1. LOGIKA TOTAL HARI PER BULAN
         // ===============================
@@ -143,8 +139,11 @@ auth.onAuthStateChanged((user) => {
         document.getElementById('monthLabel').innerText = `${monthName} (${daysInMonth} Hari)`;
 
         const dayRef = database.ref(`progressMonth/${monthKey}`);
+        const sidePhotosRef = database.ref('homePhotos');
         const totalPerDay = 10000;
+        let activeSide = 'left';
 
+        // Render kotak hari sesuai total hari bulan ini
         const gridContainer = document.getElementById('gridContainer');
         for (let i = 1; i <= daysInMonth; i++) {
             gridContainer.innerHTML += `
@@ -155,22 +154,42 @@ auth.onAuthStateChanged((user) => {
             `;
         }
 
-        dayRef.on('value', function(snapshot) {
-            const data = snapshot.val() || {};
-            let totalChecked = 0;
-
-            for (let i = 1; i <= daysInMonth; i++) {
-                const element = document.getElementById(`day-${i}`);
-                if (data[`day_${i}`] === true) {
-                    element.classList.add('checked');
-                    totalChecked++;
-                } else {
-                    element.classList.remove('checked');
-                }
+        // Jalankan pembacaan database HANYA setelah user dipastikan login
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                window.location.href = "login.html";
+                return;
             }
 
-            const grandTotal = totalChecked * totalPerDay;
-            document.getElementById('totalAmount').innerText = "Rp " + grandTotal.toLocaleString('id-ID');
+            // Muat progres hari bulan ini
+            dayRef.on('value', function(snapshot) {
+                const data = snapshot.val() || {};
+                let totalChecked = 0;
+
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const element = document.getElementById(`day-${i}`);
+                    if (data[`day_${i}`] === true) {
+                        element.classList.add('checked');
+                        totalChecked++;
+                    } else {
+                        element.classList.remove('checked');
+                    }
+                }
+
+                const grandTotal = totalChecked * totalPerDay;
+                document.getElementById('totalAmount').innerText = "Rp " + grandTotal.toLocaleString('id-ID');
+            });
+
+            // Muat foto kiri & kanan setelah login terkonfirmasi
+            sidePhotosRef.on('value', function(snapshot) {
+                const data = snapshot.val() || {};
+                if (data.left) {
+                    document.getElementById('imgLeft').src = data.left;
+                }
+                if (data.right) {
+                    document.getElementById('imgRight').src = data.right;
+                }
+            });
         });
 
         function checkDay(dayNumber) {
@@ -192,20 +211,6 @@ auth.onAuthStateChanged((user) => {
         // ===============================
         // 2. LOGIKA UPLOAD FOTO KIRI & KANAN
         // ===============================
-        const sidePhotosRef = database.ref('homePhotos');
-        let activeSide = 'left';
-
-        // Muat foto kiri & kanan dari Firebase jika sudah pernah di-upload
-        sidePhotosRef.on('value', function(snapshot) {
-            const data = snapshot.val() || {};
-            if (data.left) {
-                document.getElementById('imgLeft').src = data.left;
-            }
-            if (data.right) {
-                document.getElementById('imgRight').src = data.right;
-            }
-        });
-
         function triggerSideUpload(side) {
             activeSide = side;
             document.getElementById('sidePhotoInput').click();
@@ -216,7 +221,9 @@ auth.onAuthStateChanged((user) => {
             if (!file) return;
 
             const overlayId = activeSide === 'left' ? 'overlayLeft' : 'overlayRight';
+            const imgId = activeSide === 'left' ? 'imgLeft' : 'imgRight';
             const overlay = document.getElementById(overlayId);
+
             if (overlay) {
                 overlay.textContent = 'Mengupload...';
                 overlay.style.opacity = '1';
@@ -227,7 +234,7 @@ auth.onAuthStateChanged((user) => {
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxSize = 900;
+                    const maxSize = 700; // Lebih ringan agar cepat tersimpan
                     let width = img.width;
                     let height = img.height;
 
@@ -244,7 +251,10 @@ auth.onAuthStateChanged((user) => {
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    const base64Image = canvas.toDataURL('image/jpeg', 0.75);
+                    const base64Image = canvas.toDataURL('image/jpeg', 0.7);
+
+                    // Tampilkan langsung di layar
+                    document.getElementById(imgId).src = base64Image;
 
                     sidePhotosRef.child(activeSide).set(base64Image)
                         .then(() => {
@@ -255,6 +265,7 @@ auth.onAuthStateChanged((user) => {
                             }
                         })
                         .catch((err) => {
+                            console.error("Error upload foto:", err);
                             alert("Gagal mengupload foto: " + err.message);
                             if (overlay) {
                                 overlay.textContent = 'Klik untuk ganti foto';
@@ -267,7 +278,21 @@ auth.onAuthStateChanged((user) => {
             reader.readAsDataURL(file);
         }
 
-        // Service Worker PWA
+        // ===============================
+        // 3. FUNGSI LOGOUT (OPSIONAL)
+        /* ===============================
+        function logoutUser(event) {
+            event.preventDefault();
+            if (confirm("Keluar dari aplikasi?")) {
+                auth.signOut().then(() => {
+                    window.location.href = "login.html";
+                });
+            }
+        }*/
+
+        // ===============================
+        // 4. SERVICE WORKER PWA
+        // ===============================
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js')
@@ -276,6 +301,7 @@ auth.onAuthStateChanged((user) => {
             });
         }
     </script>
+
 
 </body>
 </html>
