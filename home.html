@@ -90,45 +90,79 @@
             font-weight: bold;
             font-size: 13px;
         }
-/* Menjaga kontainer tabel agar tidak meluap keluar card */
-.table-responsive {
-    width: 100%;
-    overflow-x: auto; /* Tambahkan scrollbar horizontal jika layar sempit */
-    -webkit-overflow-scrolling: touch;
-    border-radius: 8px;
-}
-
-/* Pengaturan ukuran tabel */
-.table-card table {
-    width: 100%;
-    min-width: 750px; /* Lebar minimal agar isi tabel tidak berdempetan */
-    border-collapse: collapse;
-    table-layout: fixed; /* Membagi lebar kolom secara proporsional */
-}
-
-/* Pengaturan sel tabel (Header dan Isi) */
-.table-card th, 
-.table-card td {
-    padding: 10px 8px;
-    font-size: 13px;
-    word-wrap: break-word; /* Memotong kata panjang agar masuk ke baris baru */
-    overflow-wrap: break-word;
-    text-align: left;
-}
-
-/* Penyesuaian Lebar Kolom Secara Spesifik */
-.table-card th:nth-child(1), .table-card td:nth-child(1) { width: 35px; text-align: center; } /* No */
-.table-card th:nth-child(2), .table-card td:nth-child(2) { width: 110px; } /* Tanggal */
-.table-card th:nth-child(3), .table-card td:nth-child(3) { width: 85px; }  /* Jenis */
-.table-card th:nth-child(4), .table-card td:nth-child(4) { width: 90px; }  /* Hasbi */
-.table-card th:nth-child(5), .table-card td:nth-child(5) { width: 90px; }  /* Zahwa */
-.table-card th:nth-child(6), .table-card td:nth-child(6) { width: 99px; }  /* Pengeluaran */
-.table-card th:nth-child(7), .table-card td:nth-child(7) { width: 100px; } /* Total Tabungan */
-.table-card th:nth-child(8), .table-card td:nth-child(8) { width: 120px; } /* Catatan */
-.table-card th:nth-child(9), .table-card td:nth-child(9) { width: 70px; text-align: center; } /* Aksi */
-        .btn-delete-row:hover {
-            background-color: #cc0000;
+        /* Menjaga kontainer tabel agar tidak meluap keluar card */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto; /* Tambahkan scrollbar horizontal jika layar sempit */
+            -webkit-overflow-scrolling: touch;
+            border-radius: 8px;
         }
+
+        /* Pengaturan ukuran tabel */
+        .table-card table {
+            width: 100%;
+            min-width: 750px; /* Lebar minimal agar isi tabel tidak berdempetan */
+            border-collapse: collapse;
+            table-layout: fixed; /* Membagi lebar kolom secara proporsional */
+        }
+
+        /* Pengaturan sel tabel (Header dan Isi) */
+        .table-card th, 
+        .table-card td {
+            padding: 10px 8px;
+            font-size: 13px;
+            word-wrap: break-word; /* Memotong kata panjang agar masuk ke baris baru */
+            overflow-wrap: break-word;
+            text-align: left;
+        }
+
+        /* Penyesuaian Lebar Kolom Secara Spesifik */
+        .table-card th:nth-child(1), .table-card td:nth-child(1) { width: 35px; text-align: center; } /* No */
+        .table-card th:nth-child(2), .table-card td:nth-child(2) { width: 110px; } /* Tanggal */
+        .table-card th:nth-child(3), .table-card td:nth-child(3) { width: 85px; }  /* Jenis */
+        .table-card th:nth-child(4), .table-card td:nth-child(4) { width: 90px; }  /* Hasbi */
+        .table-card th:nth-child(5), .table-card td:nth-child(5) { width: 90px; }  /* Zahwa */
+        .table-card th:nth-child(6), .table-card td:nth-child(6) { width: 99px; }  /* Pengeluaran */
+        .table-card th:nth-child(7), .table-card td:nth-child(7) { width: 100px; } /* Total Tabungan */
+        .table-card th:nth-child(8), .table-card td:nth-child(8) { width: 120px; } /* Catatan */
+        .table-card th:nth-child(9), .table-card td:nth-child(9) { width: 70px; text-align: center; } /* Aksi */
+                .btn-delete-row:hover {
+                    background-color: #cc0000;
+                }
+
+        .fab-glass {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 8px 32px rgba(202, 0, 118, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .fab-glass:hover {
+            transform: scale(1.1) translateY(-3px);
+            background: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 12px 36px rgba(202, 0, 118, 0.35);
+        }
+
+        .fab-glass svg {
+            width: 28px;
+            height: 28px;
+            display: block;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+    }
+
     </style>
 </head>
 <body>
@@ -240,6 +274,12 @@
         </div>
 
     </div>
+
+    <a href="luv.html" class="fab-glass" title="Kembali ke Tabungan" aria-label="Kembali ke Tabungan">
+    <svg viewBox="0 0 24 24" fill="#e53935" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+    </svg>
+    </a>
 
     <script>
         const firebaseConfig = {

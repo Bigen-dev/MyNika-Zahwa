@@ -407,4 +407,39 @@ tbody tr:nth-child(even) {
         padding: 10px;
         font-size: 0.85rem;
     }
+    
+    /* Tombol Mengambang Glassmorphism (Ikon Darah & Ikon Uang) */
+.fab-glass {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 8px 32px rgba(202, 0, 118, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.fab-glass:hover {
+    transform: scale(1.1) translateY(-3px);
+    background: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 12px 36px rgba(202, 0, 118, 0.35);
+}
+
+.fab-glass svg {
+    width: 28px;
+    height: 28px;
+    display: block;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+}
+
 }

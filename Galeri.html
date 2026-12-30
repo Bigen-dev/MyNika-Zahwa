@@ -206,6 +206,40 @@
         .close-button:hover {
             color: #ff6b6b;
         }
+
+        .fab-glass {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 8px 32px rgba(202, 0, 118, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .fab-glass:hover {
+            transform: scale(1.1) translateY(-3px);
+            background: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 12px 36px rgba(202, 0, 118, 0.35);
+        }
+
+        .fab-glass svg {
+            width: 28px;
+            height: 28px;
+            display: block;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+    }
+
     </style>
 </head>
 <body>
@@ -234,6 +268,12 @@
         <img class="modal-content" id="fullImage" alt="Pratinjau Foto">
     </div>
 
+    <a href="luv.html" class="fab-glass" title="Kembali ke Tabungan" aria-label="Kembali ke Tabungan">
+    <svg viewBox="0 0 24 24" fill="#e53935" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+    </svg>
+    </a>
+
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyCWGvQ1CVbj1B14eE3nJYrqluJ-QVIOpTs",
@@ -257,12 +297,12 @@
             document.getElementById('hiddenFileInput').click();
         }
 
-const auth = firebase.auth();
-auth.onAuthStateChanged((user) => {
-    if (!user) {
-        window.location.href = "login.html";
-    }
-});
+        const auth = firebase.auth();
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                window.location.href = "login.html";
+            }
+        });
 
         
         function handleFileUpload(event) {

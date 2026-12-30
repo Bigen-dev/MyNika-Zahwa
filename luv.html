@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siklus Haid - Zahwa & Hasbi</title>
+    <!-- Pengaturan PWA -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#ca0076">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 25px 16px 100px;
+            min-height: 100vh;
+            color: #2d1b28;
+            /* Latar gradasi agar efek kaca Glassmorphism terlihat jelas */
+            background:
+                radial-gradient(circle at 15% 20%, rgba(255, 117, 177, 0.75) 0%, transparent 45%),
+                radial-gradient(circle at 85% 15%, rgba(255, 198, 224, 0.85) 0%, transparent 40%),
+                radial-gradient(circle at 75% 85%, rgba(202, 0, 118, 0.45) 0%, transparent 50%),
+                radial-gradient(circle at 20% 80%, rgba(255, 228, 240, 0.9) 0%, transparent 45%),
+                linear-gradient(135deg, #ffd6e8 0%, #f8bbd0 50%, #e1bee7 100%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        /* Judul Halaman */
+        .page-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #7b0047;
+            margin: 10px 0 24px;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.7);
+        }
+
+        /* Komponen Glassmorphism */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            border: 1.5px solid rgba(255, 255, 255, 0.65);
+            box-shadow: 0 8px 32px rgba(156, 0, 88, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .glass-panel h2 {
+            margin: 0 0 16px;
+            font-size: 1.1rem;
+            color: #7b0047;
+            letter-spacing: 0.5px;
+        }
+
+        /* Kartu Statistik Rentang Jarak */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.38);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 255, 255, 0.7);
+            border-radius: 18px;
+            padding: 18px 15px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(156, 0, 88, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #7b0047;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: #ca0076;
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: #5d3a4f;
+            margin-top: 4px;
+        }
+
+        /* Layout Form Horizontal */
+        .form-row-horizontal {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .form-group.waktu-group {
+            flex: 0 0 130px;
+            min-width: 120px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #7b0047;
+            margin-bottom: 6px;
+        }
+
+        .form-group input[type="date"],
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.55);
+            font-family: inherit;
+            font-size: 14px;
+            color: #2d1b28;
+            outline: none;
+        }
+
+        .form-group select {
+            cursor: pointer;
+        }
+
+        .form-group input[type="date"]:focus,
+        .form-group select:focus {
+            background: rgba(255, 255, 255, 0.85);
+            border-color: #ca0076;
+        }
+
+        .btn-submit-container {
+            flex: 0 0 auto;
+        }
+
+        .btn-submit-container button {
+            background: rgba(202, 0, 118, 0.85);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 11px 22px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(202, 0, 118, 0.3);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .btn-submit-container button:hover {
+            background: #ca0076;
+            transform: translateY(-2px);
+        }
+
+        /* Tabel Responsif Glass */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 680px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            font-size: 13px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        th {
+            color: #7b0047;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .badge-durasi {
+            background: rgba(229, 57, 53, 0.18);
+            color: #b71c1c;
+            border: 1px solid rgba(229, 57, 53, 0.3);
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .badge-jarak {
+            background: rgba(202, 0, 118, 0.16);
+            color: #7b0047;
+            border: 1px solid rgba(202, 0, 118, 0.3);
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            display: inline-block;
+            font-size: 12px;
+        }
+
+        .btn-delete-row {
+            background: rgba(255, 77, 77, 0.85);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-delete-row:hover {
+            background: #cc0000;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #5d3a4f;
+            padding: 20px;
+        }
+
+        /* Tombol Mengambang Glassmorphism (Ikon Uang -> Kembali ke Tabungan) */
+        .fab-glass {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 8px 32px rgba(202, 0, 118, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .fab-glass:hover {
+            transform: scale(1.1) translateY(-3px);
+            background: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 12px 36px rgba(202, 0, 118, 0.35);
+        }
+
+        .fab-glass svg {
+            width: 28px;
+            height: 28px;
+            display: block;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+        }
+
+        @media (max-width: 600px) {
+            .form-group,
+            .form-group.waktu-group,
+            .btn-submit-container,
+            .btn-submit-container button {
+                width: 100%;
+                flex: 1 1 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="page-title">Catatan Siklus Haid</h1>
+
+        <!-- Ringkasan Rentang Jarak Antar Haid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Jarak Rata-Rata</div>
+                <div class="stat-value" id="statAvg">-</div>
+                <div class="stat-sub">antar hari pertama</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Jarak Terpendek</div>
+                <div class="stat-value" id="statMin">-</div>
+                <div class="stat-sub">siklus tercepat</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Jarak Terpanjang</div>
+                <div class="stat-value" id="statMax">-</div>
+                <div class="stat-sub">siklus terlama</div>
+            </div>
+        </div>
+
+        <!-- Form Input Tanggal & Waktu Haid -->
+        <div class="glass-panel">
+            <h2>CATAT TANGGAL HAID</h2>
+            <form id="formHaid" onsubmit="addHaidToFirebase(event)">
+                <div class="form-row-horizontal">
+                    <div class="form-group">
+                        <label for="tglMulai">Tanggal Mulai</label>
+                        <input type="date" id="tglMulai" required>
+                    </div>
+                    <div class="form-group waktu-group">
+                        <label for="waktuMulai">Waktu Mulai</label>
+                        <select id="waktuMulai" required>
+                            <option value="Pagi">Pagi</option>
+                            <option value="Siang">Siang</option>
+                            <option value="Maghrib">Maghrib</option>
+                            <option value="Malam">Malam</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tglSelesai">Tanggal Selesai</label>
+                        <input type="date" id="tglSelesai" required>
+                    </div>
+                    <div class="form-group waktu-group">
+                        <label for="waktuSelesai">Waktu Selesai</label>
+                        <select id="waktuSelesai" required>
+                            <option value="Pagi">Pagi</option>
+                            <option value="Siang">Siang</option>
+                            <option value="Maghrib">Maghrib</option>
+                            <option value="Malam">Malam</option>
+                        </select>
+                    </div>
+                    <div class="btn-submit-container">
+                        <button type="submit">+ Simpan</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabel Riwayat Haid -->
+        <div class="glass-panel">
+            <h2>RIWAYAT & LAMA HAID</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Bulan</th>
+                            <th>Mulai</th>
+                            <th>Selesai</th>
+                            <th>Lama Haid</th>
+                            <th>Jarak dari Sebelumnya</th>
+                            <th style="text-align: center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyHaid"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tombol Glassmorphism Logo Uang untuk Kembali ke Modul Tabungan -->
+    <a href="index.html" class="fab-glass" title="Kembali ke Tabungan" aria-label="Kembali ke Tabungan">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1b5e20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="6" width="20" height="12" rx="2" fill="#81c784" fill-opacity="0.45"/>
+            <circle cx="12" cy="12" r="2.5"/>
+            <path d="M6 12h.01M18 12h.01"/>
+        </svg>
+    </a>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCWGvQ1CVbj1B14eE3nJYrqluJ-QVIOpTs",
+            authDomain: "nikaproject-fb7fe.firebaseapp.com",
+            databaseURL: "https://nikaproject-fb7fe-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "nikaproject-fb7fe",
+            storageBucket: "nikaproject-fb7fe.firebasestorage.app",
+            messagingSenderId: "1085097655469",
+            appId: "1:1085097655469:web:7eb07eb35f57a44e1e9a24",
+            measurementId: "G-1B69MD25J3"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const auth = firebase.auth();
+        const haidRef = database.ref('dataHaid');
+
+        // Pemetaan waktu ke jam agar kalkulasi hari lebih akurat
+        const WAKTU_MAP = {
+            'Pagi': '06:00',
+            'Siang': '12:00',
+            'Maghrib': '18:00',
+            'Malam': '23:00'
+        };
+
+        function toDateTime(dateStr, waktu) {
+            const jam = WAKTU_MAP[waktu] || '12:00';
+            return new Date(`${dateStr}T${jam}:00`);
+        }
+
+        function formatHari(val) {
+            const rounded = Math.round(val * 10) / 10;
+            return Number.isInteger(rounded) ? `${rounded}` : `${rounded.toString().replace('.', ',')}`;
+        }
+
+        // Jalankan hanya setelah login terkonfirmasi
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                window.location.href = "login.html";
+                return;
+            }
+            loadHaidData();
+        });
+
+        function loadHaidData() {
+            haidRef.on('value', function(snapshot) {
+                const rawData = snapshot.val();
+                const tbody = document.getElementById('tbodyHaid');
+                tbody.innerHTML = "";
+
+                if (!rawData) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Belum ada catatan siklus haid.</td></tr>`;
+                    updateStats([]);
+                    return;
+                }
+
+                // Urutkan dari terlama ke terbaru untuk menghitung jarak antar siklus
+                const list = Object.entries(rawData).map(([key, item]) => ({
+                    key,
+                    mulai: item.mulai,
+                    waktuMulai: item.waktuMulai || 'Pagi',
+                    selesai: item.selesai,
+                    waktuSelesai: item.waktuSelesai || 'Malam'
+                })).sort((a, b) => toDateTime(a.mulai, a.waktuMulai) - toDateTime(b.mulai, b.waktuMulai));
+
+                const distances = [];
+
+                for (let i = 0; i < list.length; i++) {
+                    const startObj = toDateTime(list[i].mulai, list[i].waktuMulai);
+                    const endObj = toDateTime(list[i].selesai, list[i].waktuSelesai);
+
+                    const selisihMs = endObj - startObj;
+                    list[i].lamaHaid = Math.max(0.25, selisihMs / (1000 * 60 * 60 * 24));
+
+                    if (i > 0) {
+                        const prevStartObj = toDateTime(list[i - 1].mulai, list[i - 1].waktuMulai);
+                        const jarakHari = (startObj - prevStartObj) / (1000 * 60 * 60 * 24);
+                        list[i].jarak = jarakHari;
+                        if (jarakHari > 0) distances.push(jarakHari);
+                    } else {
+                        list[i].jarak = null;
+                    }
+                }
+
+                updateStats(distances);
+
+                // Tampilkan dari yang terbaru di atas
+                list.reverse().forEach((item) => {
+                    const startObj = new Date(item.mulai);
+                    const bulanLabel = startObj.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+                    const mulaiFormatted = `${formatTanggal(item.mulai)} <small style="color:#7b0047;">(${item.waktuMulai})</small>`;
+                    const selesaiFormatted = `${formatTanggal(item.selesai)} <small style="color:#7b0047;">(${item.waktuSelesai})</small>`;
+                    const jarakText = item.jarak !== null
+                        ? `<span class="badge-jarak">${formatHari(item.jarak)} hari</span>`
+                        : `<span style="color:#666;">-</span>`;
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${bulanLabel}</strong></td>
+                        <td>${mulaiFormatted}</td>
+                        <td>${selesaiFormatted}</td>
+                        <td><span class="badge-durasi">${formatHari(item.lamaHaid)} hari</span></td>
+                        <td>${jarakText}</td>
+                        <td style="text-align: center;">
+                            <button class="btn-delete-row" onclick="deleteHaid('${item.key}')">Hapus</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            });
+        }
+
+        function updateStats(distances) {
+            const avgEl = document.getElementById('statAvg');
+            const minEl = document.getElementById('statMin');
+            const maxEl = document.getElementById('statMax');
+
+            if (distances.length === 0) {
+                avgEl.textContent = "-";
+                minEl.textContent = "-";
+                maxEl.textContent = "-";
+                return;
+            }
+
+            const sum = distances.reduce((a, b) => a + b, 0);
+            const avg = sum / distances.length;
+            const min = Math.min(...distances);
+            const max = Math.max(...distances);
+
+            avgEl.textContent = `${formatHari(avg)} Hari`;
+            minEl.textContent = `${formatHari(min)} Hari`;
+            maxEl.textContent = `${formatHari(max)} Hari`;
+        }
+
+        function addHaidToFirebase(event) {
+            event.preventDefault();
+            const mulai = document.getElementById('tglMulai').value;
+            const waktuMulai = document.getElementById('waktuMulai').value;
+            const selesai = document.getElementById('tglSelesai').value;
+            const waktuSelesai = document.getElementById('waktuSelesai').value;
+
+            if (!mulai || !selesai) return;
+
+            const startObj = toDateTime(mulai, waktuMulai);
+            const endObj = toDateTime(selesai, waktuSelesai);
+
+            if (endObj < startObj) {
+                alert("Waktu selesai tidak boleh lebih awal dari waktu mulai.");
+                return;
+            }
+
+            haidRef.push({
+                mulai: mulai,
+                waktuMulai: waktuMulai,
+                selesai: selesai,
+                waktuSelesai: waktuSelesai,
+                createdAt: Date.now()
+            }).then(() => {
+                document.getElementById('formHaid').reset();
+            }).catch((err) => {
+                alert("Gagal menyimpan: " + err.message);
+            });
+        }
+
+        function deleteHaid(key) {
+            if (confirm("Hapus catatan siklus ini?")) {
+                database.ref('dataHaid/' + key).remove();
+            }
+        }
+
+        function formatTanggal(dateStr) {
+            return new Date(dateStr).toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(() => console.log('Service Worker terdaftar'))
+                    .catch((err) => console.log('Gagal daftar SW:', err));
+            });
+        }
+    </script>
+
+</body>
+</html>
