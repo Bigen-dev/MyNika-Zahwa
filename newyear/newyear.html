@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2026! ✨ Zahwa & Hasbi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #ca0076;
+            --primary-light: #f48fb1;
+            --accent-gold: #ffd700;
+            --bg-dark: #1f0a16;
+            --text: #fff0f6;
+            --text-soft: #f8bbd0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            cursor: none;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            width: 100vw;
+            color: var(--text);
+            /* Latar belakang senada dengan tema Zahwa & Hasbi (#ca0076) bernuansa malam Tahun Baru */
+            background: linear-gradient(135deg, #1a0612 0%, #3d0c28 40%, #681342 75%, #2b091e 100%);
+            background-attachment: fixed;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ===============================
+           BLOB ABSTRAK & AKSESORIS LATAR
+        =============================== */
+        .abstract-blobs {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.45;
+            animation: driftBlob 16s ease-in-out infinite alternate;
+            will-change: transform;
+        }
+        .blob-1 { width: 340px; height: 340px; background: #e91e63; top: -100px; left: -80px; }
+        .blob-2 { width: 380px; height: 380px; background: #ffd700; bottom: -120px; right: -80px; animation-delay: -4s; opacity: 0.35; }
+        .blob-3 { width: 280px; height: 280px; background: #ca0076; top: 40%; left: 55%; animation-delay: -7s; }
+        @keyframes driftBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(35px, -25px) scale(1.08); }
+        }
+
+        .decor-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .floating-decor {
+            position: absolute;
+            bottom: -40px;
+            font-size: 20px;
+            opacity: 0.8;
+            animation: floatUp linear infinite;
+            will-change: transform, opacity;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.9; }
+            100% { transform: translateY(-112vh) scale(1.2) rotate(320deg); opacity: 0; }
+        }
+
+        /* ===============================
+           KURSOR PERCIKAN PETASAN
+        =============================== */
+        .sparkler-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow:
+                0 0 10px #ffd700,
+                0 0 22px #ff4d94,
+                0 0 38px #ca0076;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 100001;
+        }
+
+        .cursor-spark {
+            position: fixed;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100000;
+            box-shadow: 0 0 6px currentColor, 0 0 12px currentColor;
+            animation: cursorSparkAnim var(--dur, 0.65s) ease-out forwards;
+        }
+
+        @keyframes cursorSparkAnim {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0.1);
+                opacity: 0;
+            }
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+            * { cursor: auto; }
+            .sparkler-cursor { display: none !important; }
+        }
+
+        /* ===============================
+           PANEL TERAKHIR & FILMSTRIP FULL SCREEN
+        =============================== */
+        .final-fullscreen {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            width: 100vw;
+            height: 100vh;
+            align-items: center;
+            padding: 0 0 0 7vw;
+            gap: 40px;
+            text-align: left;
+        }
+        @media (max-width: 900px) {
+            body {
+                overflow-y: auto;
+            }
+            .final-fullscreen {
+                grid-template-columns: 1fr;
+                padding: 40px 20px 0;
+                text-align: center;
+                height: auto;
+                min-height: 100vh;
+            }
+            .final-text-area p {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .filmstrip-viewport {
+                height: 60vh !important;
+                width: 100%;
+                max-width: 420px;
+                margin: 0 auto;
+            }
+        }
+        .final-text-area h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.6rem, 5.5vw, 4.4rem);
+            color: var(--accent-gold);
+            line-height: 1.18;
+            text-shadow: 0 4px 28px rgba(233, 30, 99, 0.55), 0 0 16px rgba(255, 215, 0, 0.35);
+        }
+        .final-text-area p {
+            color: var(--text-soft);
+            font-size: 1.08rem;
+            margin-top: 18px;
+            max-width: 520px;
+            line-height: 1.7;
+        }
+
+        .filmstrip-viewport {
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            background: #1a0611;
+            border-left: 5px solid rgba(244, 143, 177, 0.75);
+            border-right: 5px solid rgba(244, 143, 177, 0.75);
+            box-shadow: -12px 0 40px rgba(0, 0, 0, 0.6), inset 0 0 28px rgba(26, 6, 17, 0.9);
+            padding: 0 26px;
+        }
+        .filmstrip-viewport::before,
+        .filmstrip-viewport::after {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 14px;
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 12px,
+                rgba(255, 215, 0, 0.5) 12px,
+                rgba(255, 215, 0, 0.5) 26px
+            );
+            z-index: 3;
+            pointer-events: none;
+        }
+        .filmstrip-viewport::before { left: 6px; }
+        .filmstrip-viewport::after { right: 6px; }
+
+        .filmstrip-track {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 18px 0;
+            animation: scrollFilmUp 150s linear infinite;
+            will-change: transform;
+        }
+        .filmstrip-viewport:hover .filmstrip-track {
+            animation-play-state: paused;
+        }
+        @keyframes scrollFilmUp {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+
+        .film-frame {
+            background: #2b0b1d;
+            padding: 8px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(244, 143, 177, 0.45);
+            box-shadow: 0 6px 18px rgba(202, 0, 118, 0.28);
+        }
+        .film-frame img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: block;
+            background: #050811;
+        }
+
+
+        /* Tombol Kembali (Glassmorphism senada dengan index.html & wishlist.html) */
+        .fab-back {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 9999;
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            color: #fff0f6;
+            background: rgba(202, 0, 118, 0.35);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(244, 143, 177, 0.65);
+            box-shadow: 0 8px 32px rgba(202, 0, 118, 0.35);
+            transition: transform 0.25s ease, background 0.25s ease;
+        }
+        .fab-back:hover {
+            transform: scale(1.06) translateY(-2px);
+            background: rgba(233, 30, 99, 0.55);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="abstract-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+    <div class="decor-layer" id="decorLayer"></div>
+
+    <!-- Titik Inti Kursor Percikan Petasan -->
+    <div class="sparkler-cursor" id="sparklerCursor"></div>
+
+    <!-- Tombol Kembali ke Halaman Utama -->
+    <a href="../index.html" class="fab-back" title="Kembali ke Home">
+        &#8592; Kembali
+    </a>
+
+    <!-- PANEL TERAKHIR DENGAN STRIP FILM -->
+    <main class="final-fullscreen">
+        <div class="final-text-area">
+            <h1>Happy New Year<br>Cantikk Sayangg Cintaa Akuuu 🎆✨</h1>
+            <p>
+                Makasihh cintaa akuu yaaa untukk tahunn iniiii🥰💕
+                Semoga tahun depan kita lebihhhh bahagiaaa lagiii semuaa yangg kitaa mauu bisaa tercapaiii yaa cintaaa❤️
+                Loveee Cintaaa Akuuu Sayanggg Akuuu Banyakk Banyakkk❤️💕
+            </p>
+        </div>
+
+        <div class="filmstrip-viewport">
+            <div class="filmstrip-track" id="filmstripTrack">
+                <!-- Video akan dirender otomatis dari daftar folder lokal -->
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /* ===============================
+        /* ===============================
+           1. DAFTAR FOTO DARI FOLDER LOKAL
+           Ubah ekstensi (.jpg / .png / .jpeg) sesuai file Anda
+        =============================== */
+        const localPhotos = Array.from({ length: 5 }, (_, i) => `foto/${i + 1}.jpg`);
+
+        function renderFilmstrip(photoList) {
+            const track = document.getElementById('filmstripTrack');
+
+            if (!photoList || photoList.length === 0) {
+                track.innerHTML = '<div class="film-frame" style="padding:36px 16px; text-align:center; color:#ffd700;">Belum ada file foto di folder ✨</div>';
+                return;
+            }
+
+            const itemsHtml = photoList.map(src =>
+                `<div class="film-frame">
+                    <img src="${src}" alt="Kenangan" loading="lazy">
+                </div>`
+            ).join('');
+
+            // Digandakan 2x agar looping scroll filmstrip tidak terputus
+            track.innerHTML = itemsHtml + itemsHtml;
+        }
+
+        renderFilmstrip(localPhotos);
+
+        /* ===============================
+           2. KURSOR PERCIKAN PETASAN
+        =============================== */
+        const sparklerCursor = document.getElementById('sparklerCursor');
+        const sparkColors = ['#ffd700', '#ff007f', '#f48fb1', '#ffffff', '#ffeb3b', '#ff6b00'];
+        let lastSparkTime = 0;
+
+        function createSparks(x, y, count) {
+            for (let i = 0; i < count; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'cursor-spark';
+
+                const color = sparkColors[Math.floor(Math.random() * sparkColors.length)];
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 25 + Math.random() * 55;
+                const tx = Math.cos(angle) * speed;
+                const ty = Math.sin(angle) * speed + 20;
+                const dur = (0.4 + Math.random() * 0.4).toFixed(2) + 's';
+
+                spark.style.left = x + 'px';
+                spark.style.top = y + 'px';
+                spark.style.backgroundColor = color;
+                spark.style.color = color;
+                spark.style.setProperty('--tx', `${tx}px`);
+                spark.style.setProperty('--ty', `${ty}px`);
+                spark.style.setProperty('--dur', dur);
+
+                document.body.appendChild(spark);
+                setTimeout(() => spark.remove(), 800);
+            }
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            sparklerCursor.style.left = e.clientX + 'px';
+            sparklerCursor.style.top = e.clientY + 'px';
+
+            const now = Date.now();
+            if (now - lastSparkTime > 25) {
+                createSparks(e.clientX, e.clientY, 4);
+                lastSparkTime = now;
+            }
+        });
+
+        window.addEventListener('click', (e) => {
+            createSparks(e.clientX, e.clientY, 18);
+        });
+
+        /* ===============================
+           3. AKSESORIS LATAR MENGAMBANG
+        =============================== */
+        const decorSymbols = ['🎆', '✨', '💖', '🥂', '⭐', '🎊', '🌟', '💫'];
+        const decorLayer = document.getElementById('decorLayer');
+        for (let i = 0; i < 14; i++) {
+            const d = document.createElement('div');
+            d.className = 'floating-decor';
+            d.textContent = decorSymbols[i % decorSymbols.length];
+            d.style.left = Math.random() * 100 + '%';
+            d.style.fontSize = (16 + Math.random() * 14) + 'px';
+            d.style.animationDuration = (10 + Math.random() * 9) + 's';
+            d.style.animationDelay = (Math.random() * 10) + 's';
+            decorLayer.appendChild(d);
+        }
+    </script>
+</body>
+</html>
